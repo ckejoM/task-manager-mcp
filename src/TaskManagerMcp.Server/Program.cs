@@ -6,6 +6,7 @@ var builder = Host.CreateApplicationBuilder(args);
 
 builder.Logging.AddConsole(opt =>
 {
+    // stdout is the MCP JSON-RPC pipe. All logs must go to stderr.
     opt.LogToStandardErrorThreshold = LogLevel.Trace;
 });
 
