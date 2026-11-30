@@ -1,6 +1,8 @@
-﻿using Microsoft.Extensions.DependencyInjection;
+﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
+using TaskManagerMcp.Server.Data;
 
 var builder = Host.CreateApplicationBuilder(args);
 
@@ -8,6 +10,17 @@ builder.Logging.AddConsole(opt =>
 {
     // stdout is the MCP JSON-RPC pipe. All logs must go to stderr.
     opt.LogToStandardErrorThreshold = LogLevel.Trace;
+});
+
+var dataDir = Path.Combine(
+    Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+    "TaskManagerMcp");
+Directory.CreateDirectory(dataDir);
+var dbPath = Path.Combine(dataDir, "tasks.db");
+
+builder.Services.AddDbContext<TaskDbContext>(opt =>
+{
+    opt.UseSqlite($"Data Source={dbPath}");
 });
 
 builder.Services
