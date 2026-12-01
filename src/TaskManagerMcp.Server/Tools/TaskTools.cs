@@ -6,9 +6,9 @@ using TaskManagerMcp.Server.Data;
 namespace TaskManagerMcp.Server.Tools;
 
 [McpServerToolType]
-public static partial class TaskTools
+public static class TaskTools
 {
-    [McpServerTool(Name = "create_task"), Description("Creates a new task with default values.")]
+    [McpServerTool(Name = "create_task"), Description("Creates a new task and returns it with its assigned id.")]
     public static async Task<TaskItem> CreateTask(
         TaskDbContext context,
         [Description("Short task title, max 200 characters.")] string title,

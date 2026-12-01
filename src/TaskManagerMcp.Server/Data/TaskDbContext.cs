@@ -1,4 +1,5 @@
 ﻿using Microsoft.EntityFrameworkCore;
+using TaskManagerMcp.Server.Tools;
 
 namespace TaskManagerMcp.Server.Data;
 
@@ -11,7 +12,7 @@ public class TaskDbContext(DbContextOptions<TaskDbContext> options) : DbContext(
         modelBuilder.Entity<TaskItem>(entity =>
         {
             entity.Property(p => p.Title)
-            .HasMaxLength(200);
+            .HasMaxLength(TaskConstants.MaxTitleLength);
 
             entity.Property(p => p.Priority)
             .HasConversion<string>();
