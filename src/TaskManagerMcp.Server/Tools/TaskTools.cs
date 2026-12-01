@@ -78,7 +78,7 @@ public static class TaskTools
         [Description("New due date in ISO 8601 format.")] DateTimeOffset? dueAt = null,
         CancellationToken cancellationToken = default)
     {
-        var task = await context.Tasks.FindAsync(id, cancellationToken)
+        var task = await context.Tasks.FindAsync([id], cancellationToken)
             ?? throw new McpException($"Task {id} not found. Use list_tasks to see valid ids.");
 
         if (title is not null)
@@ -96,13 +96,13 @@ public static class TaskTools
     }
 
     [McpServerTool(Name = "complete_task", Idempotent = true)]
-    [Description("Set CompletedAt property to the existing task. Returns the updated task.")]
+    [Description("Marks a task as done. Safe to call again on an already completed task; it is returned unchanged.")]
     public static async Task<TaskItem> CompleteTask(
         TaskDbContext context,
         [Description("Id of the task to complete.")] int id,
         CancellationToken cancellationToken = default)
     {
-        var task = await context.Tasks.FindAsync(id, cancellationToken)
+        var task = await context.Tasks.FindAsync([id], cancellationToken)
             ?? throw new McpException($"Task {id} not found. Use list_tasks to see valid ids.");
 
         if(task.CompletedAt is null)
