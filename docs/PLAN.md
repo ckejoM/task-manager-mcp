@@ -1,0 +1,76 @@
+﻿# Project plan
+
+A task-manager MCP server in C# (.NET 10, official ModelContextProtocol C# SDK, EF Core + SQLite).
+Each milestone ends with a quiz and an annotated tag.
+
+Legend: [x] done, [ ] to do. Commit messages are planned, not final.
+
+## M0 - Hello-world stdio server + Inspector (tag `v0.1.0`) - DONE
+
+- [x] `chore: add .gitignore for .NET`
+- [x] `chore: scaffold solution and server console project`
+- [x] `docs: add README`
+- [x] `build: add packages`
+- [x] `feat: host MCP server over stdio with stderr logging`
+- [x] `feat: add server_time tool`
+- [x] `feat: add ping_pong tool`
+- [x] `docs: document tools and how to run Inspector`
+- [x] `chore: add MIT license`
+- [x] Tag `v0.1.0`, public repo on GitHub
+
+## M1 - Real task tools with EF Core + SQLite (tag `v0.2.0`) - IN PROGRESS
+
+- [x] `feat: add TaskItem entity and EF Core Sqlite package`
+- [x] `feat: add TaskDbContext and register SQLite in DI`
+- [x] `feat: add initial migration and apply it on startup`
+- [x] `feat: add create_task tool` (with input validation)
+- [x] `refactor: reuse title length constant and drop partial from TaskTools`
+- [x] `feat: add list_tasks tool with status filter and paging`
+- [x] `build: remove accidental EntityFramework 6 package`
+- [x] `feat: add update_task tool`
+- [x] `feat: add complete_task tool`
+- [ ] `fix: pass FindAsync key as array`
+- [ ] `feat: add delete_task tool`
+- [ ] Exercise every tool in Inspector, including invalid arguments
+- [ ] `docs: document task tools in README`
+- [ ] M1 quiz, then tag `v0.2.0`
+
+## M2 - Resources and prompts (tag `v0.3.0`)
+
+- [ ] `feat: add task://{id} resource template`
+- [ ] `feat: add tasks://open resource` (optional)
+- [ ] `feat: add weekly_review prompt` (tells the model to call list_tasks, not invent tasks)
+- [ ] Check in Inspector: resources/list, resources/read, prompts/list, prompts/get
+- [ ] `docs: document resources and prompts`
+- [ ] M2 quiz, then tag `v0.3.0`
+
+## M3 - Real hosts: Claude Desktop and Cursor (tag `v0.4.0`)
+
+- [ ] Claude Desktop `mcpServers` entry with absolute paths, full restart
+- [ ] Cursor `.cursor/mcp.json` entry
+- [ ] A realistic user task with at least two tool calls in each host
+- [ ] Debug via host logs if needed (Claude `mcp-server-*.log`, Cursor MCP Logs)
+- [ ] `docs: add Claude Desktop and Cursor setup`
+- [ ] M3 quiz, then tag `v0.4.0`
+
+## M4 - Streamable HTTP + architecture variant B (tag `v0.5.0`)
+
+Variant A (current): the MCP server owns the logic and EF Core in one process.
+Variant B: a separate ASP.NET Core Web API owns the logic and database; the MCP server becomes a thin adapter calling its endpoints.
+
+- [ ] `feat: add Streamable HTTP host` (ModelContextProtocol.AspNetCore, WithHttpTransport, MapMcp)
+- [ ] Restrict AllowedHosts, bind to localhost
+- [ ] Connect Inspector and Cursor (`url`) to the HTTP endpoint
+- [ ] `feat: add TaskManager Web API project` (variant B)
+- [ ] `feat: add MCP adapter that calls the Web API` (variant B)
+- [ ] `docs: explain variant A vs B and stdio vs HTTP`
+- [ ] M4 quiz, then tag `v0.5.0`
+
+## M5 - Tests, CI, final README, demo (tag `v1.0.0`)
+
+- [ ] `test: add test project` and tests for tools (in-memory transport or host-free domain tests)
+- [ ] `ci: add GitHub Actions build and test workflow`
+- [ ] Final README: problem, architecture diagram, demo GIF, how to run (stdio and HTTP), host configs, what I learned, limitations
+- [ ] `docs: add demo GIF`
+- [ ] M5 quiz, then tag `v1.0.0`
+- [ ] LinkedIn write-up
