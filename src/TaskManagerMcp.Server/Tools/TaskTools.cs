@@ -93,8 +93,27 @@ public static class TaskTools
 
         await context.SaveChangesAsync(cancellationToken);
         return task;
-
     }
+
+    [McpServerTool(Name = "complete_task", Idempotent = true)]
+    [Description("Set CompletedAt property to the existing task. Returns the updated task.")]
+    public static async Task<TaskItem> CompleteTask(
+        TaskDbContext context,
+        [Description("Id of the task to complete.")] int id,
+        CancellationToken cancellationToken = default)
+    {
+        var task = await context.Tasks.FindAsync(id, cancellationToken)
+            ?? throw new McpException($"Task {id} not found. Use list_tasks to see valid ids.");
+
+        if(task.CompletedAt is null)
+        {
+            task.CompletedAt = DateTimeOffset.UtcNow;
+            await context.SaveChangesAsync(cancellationToken);
+        }
+
+        return task;
+    }
+
     private static void ValidateRequest(string title, DateTimeOffset? dueAt)
     {
         if(string.IsNullOrWhiteSpace(title))
