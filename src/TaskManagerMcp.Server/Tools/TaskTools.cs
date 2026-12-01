@@ -114,6 +114,22 @@ public static class TaskTools
         return task;
     }
 
+    [McpServerTool(Name = "delete_task", Destructive = true, Idempotent = true)]
+    [Description("Permanently deletes a task. This cannot be undone. Prefer complete_task when the user just finished the task; delete only when they explicitly ask to remove it.")]
+    public static async Task<string> DeleteTask(
+        TaskDbContext context,
+        [Description("Id of the task to delete.")] int id,
+        CancellationToken cancellationToken = default)
+    {
+        var deleted = await context.Tasks
+            .Where(t => t.Id == id)
+            .ExecuteDeleteAsync(cancellationToken);
+
+        return deleted == 0
+            ? $"Task {id} did not exist. Nothing was deleted."
+            : $"Task {id} deleted.";
+    }
+
     private static void ValidateRequest(string title, DateTimeOffset? dueAt)
     {
         if(string.IsNullOrWhiteSpace(title))
