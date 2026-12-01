@@ -67,6 +67,34 @@ public static class TaskTools
         return new TaskListResult(items, total, offset, limit);
     }
 
+    [McpServerTool(Name = "update_task", Idempotent = true)]
+    [Description("Updates fields of an existing task. Only the fields you pass are changed; omitted fields keep their current value. Returns the updated task.")]
+    public static async Task<TaskItem> UpdateTask(
+        TaskDbContext context,
+        [Description("Id of the task to update.")] int id,
+        [Description("New title, max 200 characters.")] string? title = null,
+        [Description("New description.")] string? description = null,
+        [Description("New priority.")] TaskPriority? priority = null,
+        [Description("New due date in ISO 8601 format.")] DateTimeOffset? dueAt = null,
+        CancellationToken cancellationToken = default)
+    {
+        var task = await context.Tasks.FindAsync(id, cancellationToken)
+            ?? throw new McpException($"Task {id} not found. Use list_tasks to see valid ids.");
+
+        if (title is not null)
+        {
+            ValidateRequest(title, dueAt);
+            task.Title = title;
+        }
+
+        if (description is not null) task.Description = description;
+        if (priority is not null) task.Priority = priority.Value;
+        if (dueAt is not null) task.DueAt = dueAt;
+
+        await context.SaveChangesAsync(cancellationToken);
+        return task;
+
+    }
     private static void ValidateRequest(string title, DateTimeOffset? dueAt)
     {
         if(string.IsNullOrWhiteSpace(title))
