@@ -1,7 +1,9 @@
-﻿using ModelContextProtocol;
+﻿using Microsoft.EntityFrameworkCore;
+using ModelContextProtocol;
 using ModelContextProtocol.Server;
 using System.ComponentModel;
 using TaskManagerMcp.Server.Data;
+using TaskManagerMcp.Server.DTOs;
 
 namespace TaskManagerMcp.Server.Tools;
 
@@ -32,6 +34,37 @@ public static class TaskTools
         await context.SaveChangesAsync(cancellationToken);
 
         return task;
+    }
+
+    [McpServerTool(Name = "list_tasks", ReadOnly = true)]
+    [Description("Lists tasks, newest first. Use offset and limit to page through results; 'total' tells how many tasks match the filter.")]
+    public static async Task<TaskListResult> ListTasks(
+        TaskDbContext context,
+        [Description("Which tasks to return. Defaults to Open.")] TaskStatusFilter status = TaskStatusFilter.Open,
+        [Description("Max number of tasks to return, 1 to 50. Defaults to 20.")] int limit = 20,
+        [Description("Number of tasks to skip, for paging. Defaults to 0.")] int offset = 0,
+        CancellationToken cancellationToken = default)
+    {
+        limit = Math.Clamp(limit, 1, 50);
+        offset = Math.Max(offset, 0);
+
+        var query = context.Tasks.AsNoTracking();
+
+        query = status switch
+        {
+            TaskStatusFilter.Open => query.Where(t => t.CompletedAt == null),
+            TaskStatusFilter.Completed => query.Where(t => t.CompletedAt != null),
+            _ => query
+        };
+
+        var total = await query.CountAsync(cancellationToken);
+        var items = await query
+            .OrderByDescending(t => t.Id)
+            .Skip(offset)
+            .Take(limit)
+            .ToListAsync(cancellationToken);
+
+        return new TaskListResult(items, total, offset, limit);
     }
 
     private static void ValidateRequest(string title, DateTimeOffset? dueAt)
