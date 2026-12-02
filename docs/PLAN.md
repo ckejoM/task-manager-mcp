@@ -29,11 +29,11 @@ Legend: [x] done, [ ] to do. Commit messages are planned, not final.
 - [x] `build: remove accidental EntityFramework 6 package`
 - [x] `feat: add update_task tool`
 - [x] `feat: add complete_task tool`
-- [ ] `fix: pass FindAsync key as array`
-- [ ] `feat: add delete_task tool`
-- [ ] Exercise every tool in Inspector, including invalid arguments
-- [ ] `docs: document task tools in README`
-- [ ] M1 quiz, then tag `v0.2.0`
+- [x] `fix: pass FindAsync key as array`
+- [x] `feat: add delete_task tool`
+- [x] Exercise every tool in Inspector, including invalid arguments
+- [x] `docs: document task tools in README`
+- [x] M1 quiz, then tag `v0.2.0`
 
 ## M2 - Resources and prompts (tag `v0.3.0`)
 
