@@ -42,7 +42,7 @@ Legend: [x] done, [ ] to do. Commit messages are planned, not final.
 - [x] `feat: add weekly_review prompt` (tells the model to call list_tasks, not invent tasks)
 - [x] Check in Inspector: resources/list, resources/read, prompts/list, prompts/get
 - [x] `docs: document resources and prompts`
-- [ ] M2 quiz, then tag `v0.3.0`
+- [x] M2 quiz, then tag `v0.3.0`
 
 ## M3 - Real hosts: Claude Desktop and Cursor (tag `v0.4.0`)
 
