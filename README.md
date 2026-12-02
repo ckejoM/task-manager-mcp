@@ -1,12 +1,12 @@
-﻿# Task Manager MCP Server
+# Task Manager MCP Server
 
 A task-manager [Model Context Protocol](https://modelcontextprotocol.io) (MCP) server written in C# with the official [MCP C# SDK](https://github.com/modelcontextprotocol/csharp-sdk), .NET 10, and SQLite via EF Core.
 
-It lets AI hosts such as Claude Desktop and Cursor create, list, update, complete, and delete tasks through MCP tools.
+It lets AI hosts such as Claude Desktop and Cursor create, list, update, complete, and delete tasks through MCP tools. It also exposes tasks as MCP resources and ships a `weekly_review` prompt.
 
 ## Status
 
-**M1: real task tools.** Five task tools backed by SQLite through EF Core, tested in MCP Inspector. See [docs/PLAN.md](docs/PLAN.md) for the milestone plan and progress.
+**M2: resources and prompts.** Five task tools backed by SQLite through EF Core, plus resources and a prompt, tested in MCP Inspector. See [docs/PLAN.md](docs/PLAN.md) for the milestone plan and progress.
 
 ## Tech stack
 
@@ -38,6 +38,25 @@ Errors the model can fix, such as an unknown id or an invalid title, are returne
 | `server_time` | none | Current server time in UTC (ISO 8601) |
 | `ping_pong` | `message` (string) | The message with a `Pong :` prefix, to check the server is reachable |
 
+## Resources
+
+Resources are read-only data that a user or host attaches to the conversation by URI. Unlike tools, the model does not decide to call them. The data is already in context, so the model does not need a round trip such as `list_tasks` to know which task is meant.
+
+| URI | Kind | Returns |
+| --- | --- | --- |
+| `task://{id}` | Template. `{id}` is filled in when the resource is read | One task as JSON |
+| `tasks://open` | Direct. Fixed URI, shown in the resource list | All open tasks (`completedAt` is null), newest first, as JSON |
+
+Both use the same JSON options (`JsonDefaults.Options`), so `priority` is written as a string (`"High"`), not a number.
+
+## Prompts
+
+A prompt is a reusable message template. The user picks it in the host, the server returns the message, and the host inserts it into the conversation as a user message. A prompt does not query the database itself.
+
+| Prompt | Arguments | What it does |
+| --- | --- | --- |
+| `weekly_review` | none | Asks the model to call `list_tasks` for open and completed tasks, never invent tasks or ids, summarize what got done, what is overdue or due soon, and the top 3 next focus items, and not change any task unless asked |
+
 ## Data storage
 
 Tasks are stored in a SQLite database at:
@@ -61,6 +80,8 @@ npx @modelcontextprotocol/inspector dotnet run --project src/TaskManagerMcp.Serv
 ```
 
 In the Inspector UI, click **Connect**, open **Tools**, click **List Tools**, pick a tool, and click **Run Tool**. The **History** panel shows the JSON-RPC `tools/list` and `tools/call` messages.
+
+A quick check of the resources and the prompt: open **Resources**, click **List Resources**, and read `tasks://open`. Under **Resource Templates**, read `task://{id}` with an existing id and a missing one. Open **Prompts**, click **List Prompts**, then **Get Prompt** for `weekly_review`.
 
 A quick check of the task tools: create two tasks, list them, complete one, list with `status: All`, then delete one.
 

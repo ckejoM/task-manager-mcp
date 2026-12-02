@@ -1,4 +1,4 @@
-﻿# Project plan
+# Project plan
 
 A task-manager MCP server in C# (.NET 10, official ModelContextProtocol C# SDK, EF Core + SQLite).
 Each milestone ends with a quiz and an annotated tag.
@@ -18,7 +18,7 @@ Legend: [x] done, [ ] to do. Commit messages are planned, not final.
 - [x] `chore: add MIT license`
 - [x] Tag `v0.1.0`, public repo on GitHub
 
-## M1 - Real task tools with EF Core + SQLite (tag `v0.2.0`) - IN PROGRESS
+## M1 - Real task tools with EF Core + SQLite (tag `v0.2.0`) - DONE
 
 - [x] `feat: add TaskItem entity and EF Core Sqlite package`
 - [x] `feat: add TaskDbContext and register SQLite in DI`
@@ -37,11 +37,11 @@ Legend: [x] done, [ ] to do. Commit messages are planned, not final.
 
 ## M2 - Resources and prompts (tag `v0.3.0`)
 
-- [ ] `feat: add task://{id} resource template`
-- [ ] `feat: add tasks://open resource` (optional)
-- [ ] `feat: add weekly_review prompt` (tells the model to call list_tasks, not invent tasks)
-- [ ] Check in Inspector: resources/list, resources/read, prompts/list, prompts/get
-- [ ] `docs: document resources and prompts`
+- [x] `feat: add task://{id} resource template`
+- [x] `feat: add tasks://open resource`
+- [x] `feat: add weekly_review prompt` (tells the model to call list_tasks, not invent tasks)
+- [x] Check in Inspector: resources/list, resources/read, prompts/list, prompts/get
+- [x] `docs: document resources and prompts`
 - [ ] M2 quiz, then tag `v0.3.0`
 
 ## M3 - Real hosts: Claude Desktop and Cursor (tag `v0.4.0`)
