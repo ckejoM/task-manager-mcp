@@ -480,3 +480,6 @@ $RECYCLE.BIN/
 
 # Vim temporary swap files
 *.swp
+
+# Local MCP host config (machine-specific absolute paths)
+.cursor/mcp.json
