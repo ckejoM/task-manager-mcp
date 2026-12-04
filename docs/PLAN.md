@@ -44,7 +44,7 @@ Legend: [x] done, [ ] to do. Commit messages are planned, not final.
 - [x] `docs: document resources and prompts`
 - [x] M2 quiz, then tag `v0.3.0`
 
-## M3 - Real host: Cursor (tag `v0.4.0`)
+## M3 - Real host: Cursor (tag `v0.4.0`) - DONE
 
 Claude Desktop is not installed. The project plan requires at least one real host (Claude Desktop and/or Cursor); Cursor covers that. It can be added later the same way: `%APPDATA%\Claude\claude_desktop_config.json`, absolute paths, then a full quit and restart.
 
@@ -53,7 +53,7 @@ Claude Desktop is not installed. The project plan requires at least one real hos
 - [x] A realistic user task with at least two tool calls in Cursor (`list_tasks`, then `create_task`)
 - [x] Debug via host logs if needed (not needed; Cursor worked)
 - [x] `docs: add Cursor MCP setup`
-- [ ] M3 quiz, then tag `v0.4.0`
+- [x] M3 quiz, then tag `v0.4.0`
 
 ## M4 - Streamable HTTP + architecture variant B (tag `v0.5.0`)
 

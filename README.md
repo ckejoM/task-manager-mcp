@@ -6,7 +6,7 @@ It lets AI hosts such as Claude Desktop and Cursor create, list, update, complet
 
 ## Status
 
-**M2: resources and prompts.** Five task tools backed by SQLite through EF Core, plus resources and a prompt, tested in MCP Inspector. See [docs/PLAN.md](docs/PLAN.md) for the milestone plan and progress.
+**M3: real host.** Five task tools backed by SQLite through EF Core, plus resources and a prompt, tested in MCP Inspector and used from Cursor over stdio. Claude Desktop is not set up yet. See [docs/PLAN.md](docs/PLAN.md) for the milestone plan and progress.
 
 ## Tech stack
 
