@@ -85,6 +85,44 @@ A quick check of the resources and the prompt: open **Resources**, click **List 
 
 A quick check of the task tools: create two tasks, list them, complete one, list with `status: All`, then delete one.
 
+## Use with Cursor
+
+Cursor starts this server as a child process and talks to it over stdio. JSON-RPC goes on stdout. Logs go to stderr.
+
+1. Open the **repository root** as the Cursor workspace (File, Open Folder). Cursor reads `.cursor/mcp.json` from that folder, not from a parent folder.
+2. Build once, because the config below uses `--no-build`:
+
+```powershell
+dotnet build src/TaskManagerMcp.Server
+```
+
+3. Create `.cursor/mcp.json`. This file is gitignored on purpose: it holds absolute paths that only work on your machine. Use this shape and replace the project path with yours:
+
+```json
+{
+  "mcpServers": {
+    "task-manager": {
+      "type": "stdio",
+      "command": "C:\\Program Files\\dotnet\\dotnet.exe",
+      "args": [
+        "run",
+        "--project",
+        "C:\\absolute\\path\\to\\task-manager-mcp\\src\\TaskManagerMcp.Server",
+        "--no-build"
+      ]
+    }
+  }
+}
+```
+
+`"type": "stdio"` is required by Cursor. Both `command` and `--project` must be absolute. `--no-build` stops MSBuild from writing to stdout, which would corrupt the JSON-RPC stream.
+
+4. Reload MCP servers in Cursor. Then ask for something that needs more than one tool, for example: "List my open tasks, then create a task titled Cursor MCP check with high priority."
+
+After you change code, run `dotnet build` again and reload MCP. With `--no-build`, Cursor keeps running the last successful build.
+
+If the project file is not picked up, the same JSON can go in the user-level `%USERPROFILE%\.cursor\mcp.json`. Prefer the project file so the config stays next to this repo.
+
 ## Development
 
 Add a migration after changing the model (requires `dotnet-ef` 10.0.15):
