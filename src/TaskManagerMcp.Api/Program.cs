@@ -1,12 +1,28 @@
+using Microsoft.EntityFrameworkCore;
+using TaskManagerMcp.Api.Data;
+
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container.
-
 builder.Services.AddControllers();
-// Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
 
+var dataDir = Path.Combine(
+    Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+    "TaskManagerMcp");
+Directory.CreateDirectory(dataDir);
+var dbPath = Path.Combine(dataDir, "tasks.db");
+builder.Services.AddDbContext<TaskDbContext>(opt =>
+{
+    opt.UseSqlite($"Data Source ={dbPath}");
+});
+
 var app = builder.Build();
+
+using (var scope = app.Services.CreateScope())
+{
+    var db = scope.ServiceProvider.GetRequiredService<TaskDbContext>();
+    await db.Database.MigrateAsync();
+}
 
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
@@ -20,4 +36,4 @@ app.UseAuthorization();
 
 app.MapControllers();
 
-app.Run();
+await app.RunAsync();
