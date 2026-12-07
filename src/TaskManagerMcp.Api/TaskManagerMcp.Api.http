@@ -69,3 +69,15 @@ Content-Type: application/json
 {
   "priority": "low"
 }
+
+### Complete task
+PATCH {{TaskManagerMcp.Api_HostAddress}}/api/tasks/2/complete
+Content-Type: application/json
+
+### Complete task Bad request already completed
+PATCH {{TaskManagerMcp.Api_HostAddress}}/api/tasks/5/complete
+Content-Type: application/json
+
+### Complete task Bad request not found
+PATCH {{TaskManagerMcp.Api_HostAddress}}/api/tasks/15000/complete
+Content-Type: application/json

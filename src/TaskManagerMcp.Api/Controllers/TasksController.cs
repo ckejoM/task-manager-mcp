@@ -100,4 +100,21 @@ public class TasksController(TaskDbContext context) : ControllerBase
         await context.SaveChangesAsync(cancellationToken);
         return TaskDto.From(task);
     }
+
+    [HttpPatch("{id:int}/complete")]
+    public async Task<ActionResult<TaskDto>> Complete(int id, TaskDbContext context, CancellationToken cancellationToken = default)
+    {
+        var task = await context.Tasks.FindAsync([id], cancellationToken);
+
+        if (task is null)
+            return NotFound();
+
+        if (task.CompletedAt is not null)
+            return BadRequest("Task is already completed.");
+
+        task.CompletedAt = DateTimeOffset.UtcNow;
+        await context.SaveChangesAsync(cancellationToken);
+
+        return TaskDto.From(task);
+    }
 }
