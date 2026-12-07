@@ -1,4 +1,5 @@
-﻿using TaskManagerMcp.Api.Data;
+﻿using System.ComponentModel.DataAnnotations;
+using TaskManagerMcp.Api.Data;
 
 namespace TaskManagerMcp.Api.DTOs;
 
@@ -16,3 +17,9 @@ public record TaskDto(
         new(t.Id, t.Title, t.Description, t.Priority, t.DueAt, t.CreatedAt, t.CompletedAt);
 }
 public record TaskListResult(IReadOnlyList<TaskDto> Items, int Total, int Offset, int Limit);
+
+public record CreateTaskRequest(
+    [Required, MaxLength(TaskConstants.MaxTitleLength)] string Title,
+    string? Description,
+    TaskPriority Priority = TaskPriority.Medium,
+    DateTimeOffset? DueAt = null);

@@ -46,4 +46,30 @@ public class TasksController(TaskDbContext context) : ControllerBase
 
         return TaskDto.From(task);
     }
+
+    [HttpPost]
+    public async Task<ActionResult<TaskDto>> Create(
+    CreateTaskRequest request,
+    CancellationToken cancellationToken = default)
+    {
+        if (request.DueAt < DateTimeOffset.UtcNow)
+        {
+            ModelState.AddModelError(nameof(request.DueAt), "Due date cannot be in the past.");
+            return ValidationProblem(ModelState);
+        }
+
+        var task = new TaskItem
+        {
+            Title = request.Title,
+            Description = request.Description,
+            Priority = request.Priority,
+            DueAt = request.DueAt,
+            CreatedAt = DateTimeOffset.UtcNow
+        };
+
+        context.Tasks.Add(task);
+        await context.SaveChangesAsync(cancellationToken);
+
+        return CreatedAtAction(nameof(Get), new { id = task.Id }, TaskDto.From(task));
+    }
 }

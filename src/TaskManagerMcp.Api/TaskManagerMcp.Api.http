@@ -1,6 +1,29 @@
 @TaskManagerMcp.Api_HostAddress = http://localhost:5002
 
-GET {{TaskManagerMcp.Api_HostAddress}}/weatherforecast/
-Accept: application/json
+POST {{TaskManagerMcp.Api_HostAddress}}/api/tasks
+Content-Type: application/json
 
-###
+{
+  "title": "Test from REST 2",
+  "priority": "Medium",
+  "description": "ticket description"
+}
+
+### 400 Bad request title missing
+
+POST {{TaskManagerMcp.Api_HostAddress}}/api/tasks
+Content-Type: application/json
+
+{
+  "priority": "Medium"
+}
+
+### 400 Bad request due date in past
+
+POST {{TaskManagerMcp.Api_HostAddress}}/api/tasks
+Content-Type: application/json
+
+{
+  "title": "Test from REST",
+  "dueat": "2020-01-01T00:00:00Z"
+}
