@@ -1,16 +1,6 @@
-﻿namespace TaskManagerMcp.Api.Data;
+using TaskManagerMcp.Contracts;
 
-public static class TaskConstants
-{
-    public const int MaxTitleLength = 200;
-}
-
-public enum TaskPriority
-{
-    Low,
-    Medium,
-    High
-}
+namespace TaskManagerMcp.Api.Data;
 
 public class TaskItem
 {

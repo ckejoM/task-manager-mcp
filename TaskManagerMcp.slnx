@@ -1,6 +1,7 @@
 <Solution>
   <Folder Name="/src/">
     <Project Path="src/TaskManagerMcp.Api/TaskManagerMcp.Api.csproj" />
+    <Project Path="src/TaskManagerMcp.Contracts/TaskManagerMcp.Contracts.csproj" />
     <Project Path="src/TaskManagerMcp.Server/TaskManagerMcp.Server.csproj" />
   </Folder>
 </Solution>

@@ -1,7 +1,7 @@
-﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using TaskManagerMcp.Api.Data;
-using TaskManagerMcp.Api.DTOs;
+using TaskManagerMcp.Contracts;
 
 namespace TaskManagerMcp.Api.Controllers;
 
@@ -33,7 +33,7 @@ public class TasksController(TaskDbContext context) : ControllerBase
             .Skip(offset)
             .Take(limit)
             .ToListAsync(cancellationToken);
-        return new TaskListResult(items.Select(TaskDto.From).ToList(), total, offset, limit);
+        return new TaskListResult(items.Select(t => t.ToDto()).ToList(), total, offset, limit);
     }
 
     [HttpGet("{id:int}")]
@@ -44,7 +44,7 @@ public class TasksController(TaskDbContext context) : ControllerBase
         if (task is null)
             return NotFound();
 
-        return TaskDto.From(task);
+        return task.ToDto();
     }
 
     [HttpPost]
@@ -70,7 +70,7 @@ public class TasksController(TaskDbContext context) : ControllerBase
         context.Tasks.Add(task);
         await context.SaveChangesAsync(cancellationToken);
 
-        return CreatedAtAction(nameof(Get), new { id = task.Id }, TaskDto.From(task));
+        return CreatedAtAction(nameof(Get), new { id = task.Id }, task.ToDto());
     }
 
     [HttpPatch("{id:int}")]
@@ -98,7 +98,7 @@ public class TasksController(TaskDbContext context) : ControllerBase
         if (request.DueAt is not null) task.DueAt = request.DueAt;
 
         await context.SaveChangesAsync(cancellationToken);
-        return TaskDto.From(task);
+        return task.ToDto();
     }
 
     [HttpPatch("{id:int}/complete")]
@@ -115,7 +115,7 @@ public class TasksController(TaskDbContext context) : ControllerBase
             await context.SaveChangesAsync(cancellationToken);
         }
 
-        return TaskDto.From(task);
+        return task.ToDto();
     }
 
     [HttpDelete("{id:int}")]
