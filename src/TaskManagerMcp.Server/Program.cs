@@ -2,6 +2,7 @@
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
+using TaskManagerMcp.Server.Api;
 using TaskManagerMcp.Server.Data;
 
 var builder = Host.CreateApplicationBuilder(args);
@@ -21,6 +22,13 @@ var dbPath = Path.Combine(dataDir, "tasks.db");
 builder.Services.AddDbContext<TaskDbContext>(opt =>
 {
     opt.UseSqlite($"Data Source={dbPath}");
+});
+
+var taskApiBaseUrl = builder.Configuration["TaskApi:BaseUrl"] ?? "http://localhost:5002/";
+
+builder.Services.AddHttpClient<TaskApiClient>(client =>
+{
+    client.BaseAddress = new Uri(taskApiBaseUrl);
 });
 
 builder.Services
