@@ -81,3 +81,10 @@ Content-Type: application/json
 ### Complete task Bad request not found
 PATCH {{TaskManagerMcp.Api_HostAddress}}/api/tasks/15000/complete
 Content-Type: application/json
+
+### Delete task
+DELETE {{TaskManagerMcp.Api_HostAddress}}/api/tasks/5
+Content-Type: application/json
+
+### Delete task not found
+DELETE {{TaskManagerMcp.Api_HostAddress}}/api/tasks/15000

@@ -117,4 +117,18 @@ public class TasksController(TaskDbContext context) : ControllerBase
 
         return TaskDto.From(task);
     }
+
+    [HttpDelete("{id:int}")]
+    public async Task<ActionResult> Delete(int id, TaskDbContext taskDbContext, CancellationToken cancellationToken = default)
+    {
+        var task = await taskDbContext.Tasks.FindAsync([id], cancellationToken);
+
+        if (task is null)
+            return NotFound();
+
+        taskDbContext.Tasks.Remove(task);
+        await taskDbContext.SaveChangesAsync(cancellationToken);
+
+        return NoContent();
+    }
 }
