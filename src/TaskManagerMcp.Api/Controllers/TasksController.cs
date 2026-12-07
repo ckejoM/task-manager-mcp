@@ -102,33 +102,29 @@ public class TasksController(TaskDbContext context) : ControllerBase
     }
 
     [HttpPatch("{id:int}/complete")]
-    public async Task<ActionResult<TaskDto>> Complete(int id, TaskDbContext context, CancellationToken cancellationToken = default)
+    public async Task<ActionResult<TaskDto>> Complete(int id, CancellationToken cancellationToken = default)
     {
         var task = await context.Tasks.FindAsync([id], cancellationToken);
 
         if (task is null)
             return NotFound();
 
-        if (task.CompletedAt is not null)
-            return BadRequest("Task is already completed.");
-
-        task.CompletedAt = DateTimeOffset.UtcNow;
-        await context.SaveChangesAsync(cancellationToken);
+        if (task.CompletedAt is null)
+        {
+            task.CompletedAt = DateTimeOffset.UtcNow;
+            await context.SaveChangesAsync(cancellationToken);
+        }
 
         return TaskDto.From(task);
     }
 
     [HttpDelete("{id:int}")]
-    public async Task<ActionResult> Delete(int id, TaskDbContext taskDbContext, CancellationToken cancellationToken = default)
+    public async Task<ActionResult> Delete(int id, CancellationToken cancellationToken = default)
     {
-        var task = await taskDbContext.Tasks.FindAsync([id], cancellationToken);
+        var deleted = await context.Tasks
+            .Where(t => t.Id == id)
+            .ExecuteDeleteAsync(cancellationToken);
 
-        if (task is null)
-            return NotFound();
-
-        taskDbContext.Tasks.Remove(task);
-        await taskDbContext.SaveChangesAsync(cancellationToken);
-
-        return NoContent();
+        return deleted == 0 ? NotFound() : NoContent();
     }
 }
