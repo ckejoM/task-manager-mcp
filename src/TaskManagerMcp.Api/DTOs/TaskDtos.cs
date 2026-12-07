@@ -23,3 +23,9 @@ public record CreateTaskRequest(
     string? Description,
     TaskPriority Priority = TaskPriority.Medium,
     DateTimeOffset? DueAt = null);
+
+public record UpdateTaskRequest(
+    [MaxLength(TaskConstants.MaxTitleLength)] string? Title,
+    string? Description,
+    TaskPriority? Priority,
+    DateTimeOffset? DueAt);

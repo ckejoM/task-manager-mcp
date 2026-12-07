@@ -1,5 +1,15 @@
 @TaskManagerMcp.Api_HostAddress = http://localhost:5002
 
+### Get all tasks
+GET {{TaskManagerMcp.Api_HostAddress}}/api/tasks
+Content-Type: application/json
+
+### Get single task
+GET {{TaskManagerMcp.Api_HostAddress}}/api/tasks/5
+Content-Type: application/json
+
+### Create task
+
 POST {{TaskManagerMcp.Api_HostAddress}}/api/tasks
 Content-Type: application/json
 
@@ -26,4 +36,36 @@ Content-Type: application/json
 {
   "title": "Test from REST",
   "dueat": "2020-01-01T00:00:00Z"
+}
+
+### Update task
+PATCH {{TaskManagerMcp.Api_HostAddress}}/api/tasks/5
+Content-Type: application/json
+
+{
+  "priority": "low"
+}
+ 
+### Update task bad request empty title
+PATCH {{TaskManagerMcp.Api_HostAddress}}/api/tasks/5
+Content-Type: application/json
+
+{
+  "title": ""
+}
+
+### Update task bad request due date in the past
+PATCH {{TaskManagerMcp.Api_HostAddress}}/api/tasks/5
+Content-Type: application/json
+
+{
+  "dueat": "2020-01-01T00:00:00Z"
+}
+
+### Update task not found
+PATCH {{TaskManagerMcp.Api_HostAddress}}/api/tasks/15000
+Content-Type: application/json
+
+{
+  "priority": "low"
 }

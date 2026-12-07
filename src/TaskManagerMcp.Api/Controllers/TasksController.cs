@@ -72,4 +72,32 @@ public class TasksController(TaskDbContext context) : ControllerBase
 
         return CreatedAtAction(nameof(Get), new { id = task.Id }, TaskDto.From(task));
     }
+
+    [HttpPatch("{id:int}")]
+    public async Task<ActionResult<TaskDto>> Update(
+    int id,
+    UpdateTaskRequest request,
+    CancellationToken cancellationToken = default)
+    {
+        if (request.Title is not null && string.IsNullOrWhiteSpace(request.Title))
+            ModelState.AddModelError(nameof(request.Title), "Title cannot be empty.");
+
+        if (request.DueAt < DateTimeOffset.UtcNow)
+            ModelState.AddModelError(nameof(request.DueAt), "Due date cannot be in the past.");
+
+        if (!ModelState.IsValid)
+            return ValidationProblem(ModelState);
+
+        var task = await context.Tasks.FindAsync([id], cancellationToken);
+        if (task is null)
+            return NotFound();
+
+        if (request.Title is not null) task.Title = request.Title;
+        if (request.Description is not null) task.Description = request.Description;
+        if (request.Priority is not null) task.Priority = request.Priority.Value;
+        if (request.DueAt is not null) task.DueAt = request.DueAt;
+
+        await context.SaveChangesAsync(cancellationToken);
+        return TaskDto.From(task);
+    }
 }
