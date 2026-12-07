@@ -7,7 +7,7 @@ namespace TaskManagerMcp.Api.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
-public class TasksController(TaskDbContext context) : Controller
+public class TasksController(TaskDbContext context) : ControllerBase
 {
     [HttpGet]
     public async Task<ActionResult<TaskListResult>> List(
@@ -34,5 +34,16 @@ public class TasksController(TaskDbContext context) : Controller
             .Take(limit)
             .ToListAsync(cancellationToken);
         return new TaskListResult(items.Select(TaskDto.From).ToList(), total, offset, limit);
+    }
+
+    [HttpGet("{id:int}")]
+    public async Task<ActionResult<TaskDto>> Get(int id, CancellationToken cancellationToken = default)
+    {
+        var task = await context.Tasks.AsNoTracking().FirstOrDefaultAsync(t => t.Id == id, cancellationToken);
+
+        if (task is null)
+            return NotFound();
+
+        return TaskDto.From(task);
     }
 }
