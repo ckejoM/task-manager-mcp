@@ -12,7 +12,7 @@ public class TaskApiClient(HttpClient http)
     private static readonly JsonSerializerOptions JsonOptions =
         new(JsonSerializerDefaults.Web) { Converters = { new JsonStringEnumConverter() } };
 
-    public async Task<Contracts.TaskListResult> ListAsync(
+    public async Task<TaskListResult> ListAsync(
         TaskStatusFilter status, int limit, int offset, CancellationToken ct)
     {
         var url = $"api/tasks?status={status}&limit={limit}&offset={offset}";
@@ -43,5 +43,38 @@ public class TaskApiClient(HttpClient http)
 
         response.EnsureSuccessStatusCode();
         return true;
+    }
+
+    public async Task<TaskDto> CreateAsync(CreateTaskRequest request, CancellationToken ct)
+    {
+        using var response = await http.PostAsJsonAsync("api/tasks", request, JsonOptions, ct);
+
+        response.EnsureSuccessStatusCode();
+
+        return (await response.Content.ReadFromJsonAsync<TaskDto>(JsonOptions, ct))!;
+    }
+
+    public async Task<TaskDto?> UpdateAsync(int id, UpdateTaskRequest request, CancellationToken ct)
+    {
+        using var response = await http.PatchAsJsonAsync($"api/tasks/{id}", request, JsonOptions, ct);
+
+        if (response.StatusCode == HttpStatusCode.NotFound)
+            return null;
+
+        response.EnsureSuccessStatusCode();
+
+        return await response.Content.ReadFromJsonAsync<TaskDto>(JsonOptions, ct);
+    }
+
+    public async Task<TaskDto?> CompleteAsync(int id, CancellationToken ct)
+    {
+        using var response = await http.PatchAsync($"api/tasks/{id}/complete", null, ct);
+
+        if (response.StatusCode == HttpStatusCode.NotFound)
+            return null;
+
+        response.EnsureSuccessStatusCode();
+
+        return await response.Content.ReadFromJsonAsync<TaskDto>(JsonOptions, ct);
     }
 }
