@@ -35,7 +35,7 @@ Legend: [x] done, [ ] to do. Commit messages are planned, not final.
 - [x] `docs: document task tools in README`
 - [x] M1 quiz, then tag `v0.2.0`
 
-## M2 - Resources and prompts (tag `v0.3.0`)
+## M2 - Resources and prompts (tag `v0.3.0`) - DONE
 
 - [x] `feat: add task://{id} resource template`
 - [x] `feat: add tasks://open resource`
@@ -55,18 +55,20 @@ Claude Desktop is not installed. The project plan requires at least one real hos
 - [x] `docs: add Cursor MCP setup`
 - [x] M3 quiz, then tag `v0.4.0`
 
-## M4 - Streamable HTTP + architecture variant B (tag `v0.5.0`)
+## M4 - Streamable HTTP + architecture variant B (tag `v0.5.0`) - DONE
 
-Variant A (current): the MCP server owns the logic and EF Core in one process.
-Variant B: a separate ASP.NET Core Web API owns the logic and database; the MCP server becomes a thin adapter calling its endpoints.
+Variant A: the MCP server owns the logic and EF Core in one process.
+Variant B (current): a separate ASP.NET Core Web API owns the logic and database; the MCP server is a thin adapter calling its endpoints over HTTP. The host (Cursor) still talks to the MCP server over stdio.
 
-- [ ] `feat: add Streamable HTTP host` (ModelContextProtocol.AspNetCore, WithHttpTransport, MapMcp)
-- [ ] Restrict AllowedHosts, bind to localhost
-- [ ] Connect Inspector and Cursor (`url`) to the HTTP endpoint
-- [ ] `feat: add TaskManager Web API project` (variant B)
-- [ ] `feat: add MCP adapter that calls the Web API` (variant B)
-- [ ] `docs: explain variant A vs B and stdio vs HTTP`
-- [ ] M4 quiz, then tag `v0.5.0`
+Streamable HTTP was skipped by decision. It would change how the host reaches the MCP server (HTTP `url` instead of a child process on stdio), not how the MCP server reaches the API. The concept is covered in the README; for a local host, HTTP would only add deployment concerns (a separate process to start, host binding, AllowedHosts). It can be added later: `ModelContextProtocol.AspNetCore` 2.4.1, `WithHttpTransport()`, `MapMcp("/mcp")`, and `"url"` in the Cursor `mcp.json`.
+
+- [ ] `feat: add Streamable HTTP host` (ModelContextProtocol.AspNetCore, WithHttpTransport, MapMcp) — skipped by decision, server stays on stdio
+- [ ] Restrict AllowedHosts, bind to localhost — skipped by decision, server stays on stdio
+- [ ] Connect Inspector and Cursor (`url`) to the HTTP endpoint — skipped by decision, server stays on stdio
+- [x] `feat: add TaskManager Web API project` (variant B)
+- [x] `feat: add MCP adapter that calls the Web API` (variant B)
+- [x] `docs: explain variant A vs B and stdio vs HTTP`
+- [x] M4 quiz, then tag `v0.5.0`
 
 ## M5 - Tests, CI, final README, demo (tag `v1.0.0`)
 
