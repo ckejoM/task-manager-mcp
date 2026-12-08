@@ -14,7 +14,7 @@ public static class TaskTools
         TaskApiClient api,
         [Description("Short task title, max 200 characters.")] string title,
         [Description("Optional longer details.")] string? description = null,
-        [Description("Task priority. Defaults to Medium.")] Contracts.TaskPriority priority = Contracts.TaskPriority.Medium,
+        [Description("Task priority. Defaults to Medium.")] TaskPriority priority = TaskPriority.Medium,
         [Description("Optional due date in ISO 8601 format, e.g. 2026-12-05T17:00:00+01:00.")] DateTimeOffset? dueAt = null,
         CancellationToken cancellationToken = default) 
     {
@@ -44,13 +44,17 @@ public static class TaskTools
         [Description("Id of the task to update.")] int id,
         [Description("New title, max 200 characters.")] string? title = null,
         [Description("New description.")] string? description = null,
-        [Description("New priority.")] Contracts.TaskPriority? priority = null,
+        [Description("New priority.")] TaskPriority? priority = null,
         [Description("New due date in ISO 8601 format.")] DateTimeOffset? dueAt = null,
         CancellationToken cancellationToken = default)
     {
+        if (title is not null) ValidateRequest(title, dueAt);
+        else if (dueAt < DateTimeOffset.UtcNow) throw new McpException("Due date cannot be in the past.");
+
         var request = new UpdateTaskRequest(title, description, priority, dueAt);
 
-        return await api.UpdateAsync(id, request, cancellationToken);
+        return await api.UpdateAsync(id, request, cancellationToken)
+            ?? throw new McpException($"Task {id} not found. Use list_tasks to see valid ids.");
     }
 
     [McpServerTool(Name = "complete_task", Idempotent = true)]
@@ -60,17 +64,22 @@ public static class TaskTools
         [Description("Id of the task to complete.")] int id,
         CancellationToken cancellationToken = default)
     {
-        return await api.CompleteAsync(id, cancellationToken);
+        return await api.CompleteAsync(id, cancellationToken)
+            ?? throw new McpException($"Task {id} not found. Use list_tasks to see valid ids.");
     }
 
     [McpServerTool(Name = "delete_task", Destructive = true, Idempotent = true)]
     [Description("Permanently deletes a task. This cannot be undone. Prefer complete_task when the user just finished the task; delete only when they explicitly ask to remove it.")]
-    public static async Task<bool> DeleteTask(
+    public static async Task<string> DeleteTask(
         TaskApiClient api,
         [Description("Id of the task to delete.")] int id,
         CancellationToken cancellationToken = default)
     {
-        return await api.DeleteAsync(id, cancellationToken);
+        var deleted = await api.DeleteAsync(id, cancellationToken);
+
+        return deleted
+            ? $"Task {id} deleted."
+            : $"Task {id} did not exist. Nothing was deleted.";
     }
 
     private static void ValidateRequest(string title, DateTimeOffset? dueAt)
