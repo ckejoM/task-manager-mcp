@@ -28,16 +28,16 @@ public static class TaskResources
     }
 
     [McpServerResource(UriTemplate = "tasks://open", Name = "open-tasks", MimeType = "application/json")]
-    [Description("All currently open tasks (CompletedAt is null), newest first, as JSON.")]
+    [Description("Up to 50 most recent open tasks (CompletedAt is null), newest first, as JSON.")]
     public static async Task<TextResourceContents> GetOpenTasks(TaskApiClient client, CancellationToken cancellationToken = default) 
     {
-        var tasks = await client.ListAsync(TaskStatusFilter.Open, int.MaxValue, 0, cancellationToken);
+        var tasks = await client.ListAsync(TaskStatusFilter.Open, 50, 0, cancellationToken);
 
         return new TextResourceContents()
         {
             Uri = "tasks://open",
             MimeType = "application/json",
-            Text = JsonSerializer.Serialize(tasks, JsonDefaults.Options)
+            Text = JsonSerializer.Serialize(tasks.Items, JsonDefaults.Options)
         };
     }
 }
