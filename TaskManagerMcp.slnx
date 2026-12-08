@@ -4,4 +4,7 @@
     <Project Path="src/TaskManagerMcp.Contracts/TaskManagerMcp.Contracts.csproj" />
     <Project Path="src/TaskManagerMcp.Server/TaskManagerMcp.Server.csproj" />
   </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/TaskManagerMcp.Server.Tests/TaskManagerMcp.Server.Tests.csproj" />
+  </Folder>
 </Solution>
