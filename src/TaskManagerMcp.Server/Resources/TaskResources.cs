@@ -1,11 +1,11 @@
-﻿using Microsoft.EntityFrameworkCore;
-using ModelContextProtocol;
+﻿using ModelContextProtocol;
 using ModelContextProtocol.Protocol;
 using ModelContextProtocol.Server;
 using System.ComponentModel;
 using System.Text.Json;
+using TaskManagerMcp.Contracts;
+using TaskManagerMcp.Server.Api;
 using TaskManagerMcp.Server.Common;
-using TaskManagerMcp.Server.Data;
 
 namespace TaskManagerMcp.Server.Resources;
 
@@ -14,9 +14,9 @@ public static class TaskResources
 {
     [McpServerResource(UriTemplate = "task://{id}", Name = "task", MimeType = "application/json")]
     [Description("A single task by id, as JSON.")]
-    public static async Task<TextResourceContents> GetTask(TaskDbContext context, int id, CancellationToken cancellationToken = default)
+    public static async Task<TextResourceContents> GetTask(TaskApiClient client, int id, CancellationToken cancellationToken = default)
     {
-        var task = await context.Tasks.FindAsync([id], cancellationToken) 
+        var task = await client.GetAsync(id, cancellationToken)
             ?? throw new McpException($"Task {id} was not found");
 
         return new TextResourceContents
@@ -29,13 +29,9 @@ public static class TaskResources
 
     [McpServerResource(UriTemplate = "tasks://open", Name = "open-tasks", MimeType = "application/json")]
     [Description("All currently open tasks (CompletedAt is null), newest first, as JSON.")]
-    public static async Task<TextResourceContents> GetOpenTasks(TaskDbContext context, CancellationToken cancellationToken = default) 
+    public static async Task<TextResourceContents> GetOpenTasks(TaskApiClient client, CancellationToken cancellationToken = default) 
     {
-        var tasks = await context.Tasks
-            .AsNoTracking()
-            .Where(t => t.CompletedAt == null)
-            .OrderByDescending(t => t.Id)
-            .ToListAsync(cancellationToken);
+        var tasks = await client.ListAsync(TaskStatusFilter.Open, int.MaxValue, 0, cancellationToken);
 
         return new TextResourceContents()
         {
