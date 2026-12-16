@@ -74,7 +74,7 @@ Streamable HTTP was skipped by decision. It would change how the host reaches th
 
 - [x] `test: add test project` and tests for tools (in-memory transport or host-free domain tests)
 - [x] `ci: add GitHub Actions build and test workflow`
-- [ ] Final README: problem, architecture diagram, demo GIF, how to run (stdio), host configs, what I learned, limitations
-- [ ] `docs: add demo GIF`
+- [x] Final README: problem, architecture diagram, demo GIF, how to run (stdio), host configs, what I learned, limitations
+- [x] `docs: add demo GIF`
 - [ ] M5 quiz, then tag `v1.0.0`
 - [ ] LinkedIn write-up

@@ -6,6 +6,12 @@ A task-manager [Model Context Protocol](https://modelcontextprotocol.io) (MCP) s
 
 It lets AI hosts such as Claude Desktop and Cursor create, list, update, complete, and delete tasks through MCP tools. It also exposes tasks as MCP resources and ships a `weekly_review` prompt.
 
+## Demo
+
+Recorded in MCP Inspector over stdio: connecting the server, creating two tasks, listing open tasks, completing one, and the error returned for a task id that does not exist.
+
+![Demo in MCP Inspector: connect over stdio, create two tasks, list them, complete one, and see the not-found error](docs/demo.gif)
+
 ## Status
 
 **v1.0.0.** Five task tools, two resources, and a prompt, tested in MCP Inspector and used from Cursor over stdio. The MCP server is a thin adapter over an ASP.NET Core Task API that owns the SQLite database. Unit tests cover tool validation, `TaskApiClient` status mapping, and not-found handling, and run on every push in GitHub Actions. Streamable HTTP between the host and the MCP server was skipped by decision (see [Architecture](#architecture)). See [docs/PLAN.md](docs/PLAN.md) for the milestone plan.
