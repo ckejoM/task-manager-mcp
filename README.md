@@ -1,12 +1,14 @@
 # Task Manager MCP Server
 
+[![CI](https://github.com/ckejoM/task-manager-mcp/actions/workflows/ci.yml/badge.svg)](https://github.com/ckejoM/task-manager-mcp/actions/workflows/ci.yml)
+
 A task-manager [Model Context Protocol](https://modelcontextprotocol.io) (MCP) server written in C# with the official [MCP C# SDK](https://github.com/modelcontextprotocol/csharp-sdk) and .NET 10. The MCP server is a thin adapter that calls a separate ASP.NET Core Web API, and that API owns the SQLite database through EF Core (architecture variant B).
 
 It lets AI hosts such as Claude Desktop and Cursor create, list, update, complete, and delete tasks through MCP tools. It also exposes tasks as MCP resources and ships a `weekly_review` prompt.
 
 ## Status
 
-**M4: Web API + thin MCP adapter (variant B).** Five task tools, two resources, and a prompt, tested in MCP Inspector and used from Cursor over stdio. The MCP server no longer touches the database: it calls the Task API over HTTP with a typed `HttpClient`. Streamable HTTP between the host and the MCP server was skipped by decision (see [Architecture](#architecture)). Claude Desktop is not set up yet. See [docs/PLAN.md](docs/PLAN.md) for the milestone plan and progress.
+**v1.0.0.** Five task tools, two resources, and a prompt, tested in MCP Inspector and used from Cursor over stdio. The MCP server is a thin adapter over an ASP.NET Core Task API that owns the SQLite database. Unit tests cover tool validation, `TaskApiClient` status mapping, and not-found handling, and run on every push in GitHub Actions. Streamable HTTP between the host and the MCP server was skipped by decision (see [Architecture](#architecture)). See [docs/PLAN.md](docs/PLAN.md) for the milestone plan.
 
 ## Tech stack
 
@@ -55,7 +57,7 @@ Resources are read-only data that a user or host attaches to the conversation by
 | URI | Kind | Returns |
 | --- | --- | --- |
 | `task://{id}` | Template. `{id}` is filled in when the resource is read | One task as JSON |
-| `tasks://open` | Direct. Fixed URI, shown in the resource list | All open tasks (`completedAt` is null), newest first, as JSON |
+| `tasks://open` | Direct. Fixed URI, shown in the resource list | Up to 50 most recent open tasks (`completedAt` is null), newest first, as JSON |
 
 Both use the same JSON options (`JsonDefaults.Options`), so `priority` is written as a string (`"High"`), not a number.
 
@@ -184,6 +186,37 @@ If the API runs at a different address, add an `env` block to the server entry:
   "TaskApi__BaseUrl": "http://localhost:5002/"
 }
 ```
+
+## Tests
+
+Unit tests live in `tests/TaskManagerMcp.Server.Tests` (xUnit v3). They run without the Task API: a `FakeHttpHandler` returns the HTTP status and JSON the test needs, so each test checks one translation step, for example that a 404 becomes `null` in `TaskApiClient`, or that `update_task` turns that `null` into an `McpException`.
+
+```powershell
+dotnet test
+```
+
+GitHub Actions runs the build and the tests on every push to `main` and on every pull request (see [`.github/workflows/ci.yml`](.github/workflows/ci.yml)).
+
+## What I learned
+
+- **MCP primitives.** Tools are actions the model decides to call, resources are read-only data attached by URI, and prompts are templates the user picks. Each one fits a different job.
+- **stdio is strict about stdout.** JSON-RPC goes over stdout, so anything else written there (logs, MSBuild output) breaks the protocol. Logs go to stderr, and the Cursor config uses `--no-build`.
+- **Tool descriptions are part of the API.** The model picks a tool and fills its arguments from the name, description, and parameter descriptions, so they say what the tool does and when to use it.
+- **Errors should help the model recover.** An unknown id or an invalid title comes back as a tool error (`isError: true`) with a message that says what to do next, such as "Use list_tasks to see valid ids."
+- **One owner of the data.** Moving from variant A to variant B put EF Core, migrations, and business rules in the Task API. The MCP server became a thin adapter, at the cost of a second process that must be running.
+- **HTTP details matter.** `BaseAddress` must end with `/` and relative paths must not start with `/`, otherwise part of the path is dropped.
+- **Translate at the boundary.** `TaskApiClient` turns HTTP statuses into C# values (404 becomes `null` or `false`), and the tool turns those values into what the model sees.
+- **Test the translations, not everything.** A fake `HttpMessageHandler` lets unit tests check status mapping, JSON parsing, and validation without a running API or database.
+
+## Limitations
+
+- stdio only. Streamable HTTP was skipped by decision; see [stdio vs Streamable HTTP](#stdio-vs-streamable-http) for how to add it.
+- The Task API must be started separately before the MCP server can serve task tools and resources.
+- Single local user: no authentication, and all tasks live in one SQLite file.
+- `tasks://open` returns at most 50 tasks.
+- Resources serialize JSON in PascalCase, while tools use camelCase.
+- Tested with MCP Inspector and Cursor. Claude Desktop is not set up.
+- Unit tests cover the MCP server and its API client. The Task API has no integration tests yet.
 
 ## Development
 
